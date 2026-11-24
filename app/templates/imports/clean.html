@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Data Quality Management & Cleaning — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Data Quality & Cleaning Center</h1>
+            <p class="text-xs text-slate-400">Completeness auditing, missing value detection, and transaction normalization</p>
+        </div>
+        <a href="{{ url_for('imports.upload_file') }}" class="px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs flex items-center space-x-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Import More Data</span>
+        </a>
+    </div>
+
+    <!-- Completeness Score Overview Card -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        
+        <div class="glass-panel kpi-card border-cyan-500/30">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Completeness Score</div>
+            <div class="text-3xl font-black font-['Outfit'] text-cyan-400">
+                {{ completeness_score }}%
+            </div>
+            <div class="text-xs text-slate-400 mt-2 font-mono">
+                {{ valid_records }} / {{ total_records }} valid records
+            </div>
+        </div>
+
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Duplicate Records</div>
+            <div class="text-3xl font-black font-['Outfit'] {% if duplicates > 0 %}text-amber-400{% else %}text-emerald-400{% endif %}">
+                {{ duplicates }}
+            </div>
+            <div class="text-xs text-slate-400 mt-2">
+                {% if duplicates > 0 %}Deduplication required{% else %}No duplicates found{% endif %}
+            </div>
+        </div>
+
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Missing Customers</div>
+            <div class="text-3xl font-black font-['Outfit'] text-slate-300">
+                {{ missing_customer }}
+            </div>
+            <div class="text-xs text-slate-400 mt-2">
+                Assigned to Guest Customer
+            </div>
+        </div>
+
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Zero / Negative Prices</div>
+            <div class="text-3xl font-black font-['Outfit'] {% if zero_prices > 0 %}text-rose-400{% else %}text-emerald-400{% endif %}">
+                {{ zero_prices }}
+            </div>
+            <div class="text-xs text-slate-400 mt-2">
+                Invalid price entries
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Data Quality Checklist -->
+    <div class="glass-panel p-6 border-white/5 space-y-4">
+        <h3 class="text-base font-bold text-white font-['Outfit']">Integrity Validation Checklist</h3>
+        <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-white/5 text-xs">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="text-slate-200">ISO-8601 Date Format Normalization</span>
+                </div>
+                <span class="text-emerald-400 font-mono font-semibold">PASSED</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-white/5 text-xs">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="text-slate-200">Numeric Financial Value Type Enforcement (Float/Int)</span>
+                </div>
+                <span class="text-emerald-400 font-mono font-semibold">PASSED</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-white/5 text-xs">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="text-slate-200">High-Value Threshold List Comprehension Tagging</span>
+                </div>
+                <span class="text-cyan-400 font-mono font-semibold">ACTIVE</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

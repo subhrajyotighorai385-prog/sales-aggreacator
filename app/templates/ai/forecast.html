@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Machine Learning Sales Forecasting — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/5">
+        <div>
+            <div class="flex items-center space-x-2">
+                <h1 class="text-2xl font-bold font-['Outfit'] text-white">Machine Learning Sales Forecasting</h1>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-violet-500/20 text-violet-300 border border-violet-500/30">SCIKIT-LEARN</span>
+            </div>
+            <p class="text-xs text-slate-400">Ridge regression projection of future daily revenue based on historical trendlines and variance bands</p>
+        </div>
+
+        <form method="GET" action="{{ url_for('ai.forecast') }}" class="flex items-center space-x-2">
+            <label class="text-xs text-slate-400">Forecast Horizon:</label>
+            <select name="days" onchange="this.form.submit()" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
+                <option value="7" {% if days == 7 %}selected{% endif %}>Next 7 Days</option>
+                <option value="14" {% if days == 14 %}selected{% endif %}>Next 14 Days</option>
+                <option value="30" {% if days == 30 %}selected{% endif %}>Next 30 Days</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- ML Model Telemetry & Accuracy Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="glass-panel kpi-card border-violet-500/30">
+            <div class="text-violet-400 text-xs font-semibold uppercase tracking-wider mb-1">Model Coefficient of Determination (R²)</div>
+            <div class="text-3xl font-black font-['Outfit'] text-violet-300">{{ forecast.r2_score }}</div>
+            <div class="text-xs text-slate-400 mt-2 font-mono">Fit quality metric [0.0 - 1.0]</div>
+        </div>
+
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Mean Absolute Error (MAE)</div>
+            <div class="text-3xl font-black font-['Outfit'] text-white">${{ forecast.mae }}</div>
+            <div class="text-xs text-slate-400 mt-2 font-mono">Average prediction error</div>
+        </div>
+
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Identified Trend Direction</div>
+            <div class="text-3xl font-black font-['Outfit'] {% if forecast.trend == 'Upward' %}text-emerald-400{% elif forecast.trend == 'Downward' %}text-rose-400{% else %}text-slate-300{% endif %}">
+                {{ forecast.trend }}
+            </div>
+            <div class="text-xs text-slate-400 mt-2 font-mono">${{ forecast.daily_growth_rate or 0 }}/day velocity</div>
+        </div>
+
+        <div class="glass-panel kpi-card border-cyan-500/30">
+            <div class="text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-1">Projected {{ days }}-Day Inflow</div>
+            <div class="text-3xl font-black font-['Outfit'] text-cyan-400">
+                ${{ forecast.projected_period_revenue or 0 | round(2) }}
+            </div>
+            <div class="text-xs text-slate-400 mt-2 font-mono">Cumulative horizon projection</div>
+        </div>
+    </div>
+
+    <!-- Forecast Chart -->
+    <div class="glass-panel p-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-base font-bold text-white font-['Outfit']">Regression Trajectory & Confidence Bands</h3>
+                <p class="text-xs text-slate-400">Past actuals followed by Scikit-Learn regression forecast curve</p>
+            </div>
+            <div class="flex items-center space-x-4 text-xs font-mono">
+                <span class="flex items-center text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 mr-1.5"></span> Historical</span>
+                <span class="flex items-center text-cyan-400"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 mr-1.5"></span> Model Projection</span>
+            </div>
+        </div>
+        <div class="h-80">
+            <canvas id="forecastChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Academic Notice -->
+    <div class="p-4 rounded-xl bg-slate-900/60 border border-white/5 text-xs text-slate-400 flex items-start space-x-3">
+        <i data-lucide="info" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+        <div>
+            <strong class="text-white">Academic Notice:</strong> Predictions are computed dynamically using a Scikit-Learn linear regression model trained on your active sales history. Predictions represent statistical estimates based on past trajectory and should be interpreted as planning guidelines rather than guaranteed financial outcomes.
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const histDates = {{ forecast.historical_dates | tojson }};
+    const histRev = {{ forecast.historical_revenue | tojson }};
+    const foreDates = {{ forecast.forecast_dates | tojson }};
+    const foreRev = {{ forecast.forecast_revenue | tojson }};
+
+    const allLabels = [...histDates, ...foreDates];
+    
+    // Historical dataset padded with nulls for future
+    const historicalSeries = [...histRev, ...new Array(foreDates.length).fill(null)];
+    
+    // Forecast dataset padded with nulls for past, connected at last point
+    const lastHistVal = histRev.length > 0 ? histRev[histRev.length - 1] : null;
+    const forecastSeries = [...new Array(histRev.length - 1).fill(null), lastHistVal, ...foreRev];
+
+    const ctx = document.getElementById('forecastChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: allLabels,
+            datasets: [
+                {
+                    label: 'Actual Historical Revenue',
+                    data: historicalSeries,
+                    borderColor: '#94a3b8',
+                    backgroundColor: 'rgba(148, 163, 184, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.2,
+                    pointRadius: 2
+                },
+                {
+                    label: 'ML Forecast Projection',
+                    data: forecastSeries,
+                    borderColor: '#06b6d4',
+                    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                    borderWidth: 2.5,
+                    borderDash: [5, 5],
+                    fill: true,
+                    tension: 0.2,
+                    pointRadius: 3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', maxTicksLimit: 12 } },
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b' } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

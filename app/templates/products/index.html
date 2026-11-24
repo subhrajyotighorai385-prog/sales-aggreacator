@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Products & Inventory — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Product Catalog & Stock Ledger</h1>
+            <p class="text-xs text-slate-400">Inventory levels, selling prices, unit margins, and lifetime transaction totals</p>
+        </div>
+        <div class="flex items-center space-x-2">
+            <a href="{{ url_for('products.performance') }}" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-200 text-xs font-semibold flex items-center space-x-1.5">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Performance Ranking</span>
+            </a>
+            <a href="{{ url_for('products.add_product') }}" class="px-4 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-md shadow-cyan-500/20 flex items-center space-x-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Product</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Product Title</th>
+                        <th>Category</th>
+                        <th>Cost</th>
+                        <th>Price</th>
+                        <th>Gross Margin</th>
+                        <th>Stock Count</th>
+                        <th>Lifetime Rev</th>
+                        <th>Orders</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    {% set perf = performance.get(p.id, {'revenue': 0, 'profit': 0, 'units': 0, 'orders_count': 0}) %}
+                    {% set unit_margin = (((p.selling_price - p.unit_cost) / p.selling_price * 100) | round(1)) if p.selling_price > 0 else 0 %}
+                    <tr>
+                        <td class="font-mono text-xs text-cyan-400">{{ p.sku or 'N/A' }}</td>
+                        <td class="font-semibold text-white text-xs max-w-[200px] truncate">{{ p.name }}</td>
+                        <td class="text-xs text-slate-300">{{ p.category_rel.name if p.category_rel else 'General' }}</td>
+                        <td class="font-mono text-xs text-slate-400">${{ p.unit_cost }}</td>
+                        <td class="font-mono text-xs font-bold text-white">${{ p.selling_price }}</td>
+                        <td class="font-mono text-xs text-emerald-400">{{ unit_margin }}%</td>
+                        <td class="font-mono text-xs">{{ p.inventory_count }}</td>
+                        <td class="font-mono text-xs font-bold text-cyan-300">${{ perf.revenue }}</td>
+                        <td class="font-mono text-xs text-slate-400">{{ perf.orders_count }}</td>
+                        <td class="text-right">
+                            <form method="POST" action="{{ url_for('products.delete_product', id=p.id) }}" onsubmit="return confirm('Delete product {{ p.name }}?');" class="inline">
+                                <button type="submit" class="p-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors" title="Delete Product">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center py-8 text-slate-500 text-xs">
+                            No products defined. Click <strong>Add Product</strong> or load the synthetic demo data.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

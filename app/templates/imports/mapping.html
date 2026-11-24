@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Column Mapping — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Confirm Column Mapping</h1>
+            <p class="text-xs text-slate-400">Review auto-detected column headers before importing {{ filename }}</p>
+        </div>
+        <a href="{{ url_for('imports.upload_file') }}" class="text-xs text-cyan-400 hover:underline">
+            ← Cancel
+        </a>
+    </div>
+
+    <div class="glass-panel p-6 border-cyan-500/30">
+        <form method="POST" action="{{ url_for('imports.upload_file') }}" class="space-y-6">
+            <input type="hidden" name="filename" value="{{ filename }}">
+            <input type="hidden" name="auto_import" value="true">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {% for std_key, mapped_col in inspection.mapping.items() %}
+                <div class="p-3 bg-slate-900 rounded-xl border border-white/5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-mono text-cyan-400 block font-semibold">{{ std_key }}</span>
+                        <span class="text-[11px] text-slate-400">Mapped from: <strong class="text-white">{{ mapped_col }}</strong></span>
+                    </div>
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-white/10">
+                <a href="{{ url_for('sales.explorer') }}" class="px-6 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/25 transition-all">
+                    Proceed to Sales Explorer
+                </a>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

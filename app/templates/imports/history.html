@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Import History — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Data Ingestion History</h1>
+            <p class="text-xs text-slate-400">Audit trail of uploaded CSV and Excel dataset batches</p>
+        </div>
+        <a href="{{ url_for('imports.upload_file') }}" class="px-4 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs flex items-center space-x-1">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>New Upload</span>
+        </a>
+    </div>
+
+    <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Batch ID</th>
+                        <th>Timestamp</th>
+                        <th>Filename</th>
+                        <th>Format</th>
+                        <th>Total Rows</th>
+                        <th>Successful</th>
+                        <th>Failed</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in batches %}
+                    <tr>
+                        <td class="font-mono text-xs text-cyan-400">#BATCH-{{ b.id }}</td>
+                        <td class="text-xs text-slate-400">{{ b.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="font-semibold text-white text-xs">{{ b.filename }}</td>
+                        <td class="font-mono text-xs uppercase">{{ b.file_format }}</td>
+                        <td class="font-mono text-xs">{{ b.total_rows }}</td>
+                        <td class="font-mono text-xs text-emerald-400">{{ b.successful_rows }}</td>
+                        <td class="font-mono text-xs {% if b.failed_rows > 0 %}text-rose-400{% else %}text-slate-400{% endif %}">{{ b.failed_rows }}</td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                {{ b.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-slate-500 text-xs">
+                            No upload batches found. Upload a file via <strong>Bulk Import</strong>.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

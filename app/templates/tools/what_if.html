@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}What-If Financial Simulator — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">What-If Business Simulation Sandbox</h1>
+            <p class="text-xs text-slate-400">Simulate changes in pricing, discounts, and order volumes without altering actual transaction records</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Controls Sandbox -->
+        <div class="glass-panel p-6 border-cyan-500/30 space-y-6">
+            <h3 class="text-base font-bold text-white font-['Outfit']">Simulation Parameters</h3>
+
+            <!-- Price Modification -->
+            <div>
+                <div class="flex justify-between text-xs mb-2">
+                    <span class="text-slate-300 font-semibold">Average Unit Price Adjustment (%):</span>
+                    <span id="price-adj-display" class="font-mono text-cyan-400 font-bold">0%</span>
+                </div>
+                <input type="range" id="price-slider" min="-50" max="100" value="0" step="5" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                    <span>-50% Price Cut</span>
+                    <span>0% Baseline</span>
+                    <span>+100% Price Hike</span>
+                </div>
+            </div>
+
+            <!-- Volume Modification -->
+            <div>
+                <div class="flex justify-between text-xs mb-2">
+                    <span class="text-slate-300 font-semibold">Order Volume Adjustment (%):</span>
+                    <span id="vol-adj-display" class="font-mono text-cyan-400 font-bold">0%</span>
+                </div>
+                <input type="range" id="vol-slider" min="-50" max="200" value="0" step="10" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                    <span>-50% Contraction</span>
+                    <span>0% Baseline</span>
+                    <span>+200% Surge</span>
+                </div>
+            </div>
+
+            <!-- Discount Level -->
+            <div>
+                <div class="flex justify-between text-xs mb-2">
+                    <span class="text-slate-300 font-semibold">Average Discount Rate (%):</span>
+                    <span id="disc-adj-display" class="font-mono text-rose-400 font-bold">5%</span>
+                </div>
+                <input type="range" id="disc-slider" min="0" max="40" value="5" step="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-400">
+            </div>
+
+            <div class="p-3.5 bg-slate-900/60 rounded-xl border border-white/5 text-[11px] text-slate-400">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400 inline mr-1"></i>
+                Simulations are ephemeral and execute entirely in memory. Your live database remains completely untouched.
+            </div>
+        </div>
+
+        <!-- Projected Outcomes -->
+        <div class="glass-panel p-6 border-white/5 space-y-6">
+            <h3 class="text-base font-bold text-white font-['Outfit']">Projected Financial Impact</h3>
+
+            <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-white/5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Projected Gross Revenue</div>
+                    <div id="sim-revenue" class="text-3xl font-black font-['Outfit'] text-cyan-400">
+                        {{ base_rev | currency }}
+                    </div>
+                    <div id="sim-rev-delta" class="text-xs text-slate-400 mt-1 font-mono">
+                        Baseline: {{ base_rev | currency }}
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-white/5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Projected Net Profit</div>
+                    <div id="sim-profit" class="text-3xl font-black font-['Outfit'] text-emerald-400">
+                        {{ base_profit | currency }}
+                    </div>
+                    <div id="sim-profit-delta" class="text-xs text-slate-400 mt-1 font-mono">
+                        Baseline: {{ base_profit | currency }}
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/80 border border-white/5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Projected Net Margin</div>
+                    <div id="sim-margin" class="text-3xl font-black font-['Outfit'] text-violet-400">
+                        {{ base_margin }}%
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1 font-mono">
+                        Baseline Margin: {{ base_margin }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const priceSlider = document.getElementById('price-slider');
+    const volSlider = document.getElementById('vol-slider');
+    const discSlider = document.getElementById('disc-slider');
+
+    const priceDisp = document.getElementById('price-adj-display');
+    const volDisp = document.getElementById('vol-adj-display');
+    const discDisp = document.getElementById('disc-adj-display');
+
+    const simRev = document.getElementById('sim-revenue');
+    const simProf = document.getElementById('sim-profit');
+    const simMargin = document.getElementById('sim-margin');
+    const simRevDelta = document.getElementById('sim-rev-delta');
+    const simProfDelta = document.getElementById('sim-profit-delta');
+
+    const baseRev = {{ base_rev }};
+    const baseProfit = {{ base_profit }};
+    const baseCostRatio = {{ (base_rev - base_profit) / base_rev if base_rev > 0 else 0.6 }};
+
+    function runSimulation() {
+        const pAdj = parseFloat(priceSlider.value) / 100;
+        const vAdj = parseFloat(volSlider.value) / 100;
+        const dRate = parseFloat(discSlider.value) / 100;
+
+        priceDisp.innerText = `${pAdj >= 0 ? '+' : ''}${(pAdj * 100).toFixed(0)}%`;
+        volDisp.innerText = `${vAdj >= 0 ? '+' : ''}${(vAdj * 100).toFixed(0)}%`;
+        discDisp.innerText = `${(dRate * 100).toFixed(0)}%`;
+
+        // Mathematical modeling
+        const newVolumeFactor = 1.0 + vAdj;
+        const newPriceFactor = (1.0 + pAdj) * (1.0 - dRate);
+
+        const projectedRev = baseRev * newVolumeFactor * newPriceFactor;
+        const projectedCost = (baseRev * baseCostRatio) * newVolumeFactor;
+        const projectedProfit = projectedRev - projectedCost;
+        const projectedMargin = projectedRev > 0 ? ((projectedProfit / projectedRev) * 100).toFixed(1) : 0.0;
+
+        simRev.innerText = `$${projectedRev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        simProf.innerText = `$${projectedProfit.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        simMargin.innerText = `${projectedMargin}%`;
+
+        const revDiff = projectedRev - baseRev;
+        const profDiff = projectedProfit - baseProfit;
+
+        simRevDelta.innerText = `Delta: ${revDiff >= 0 ? '+' : ''}$${revDiff.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        simProfDelta.innerText = `Delta: ${profDiff >= 0 ? '+' : ''}$${profDiff.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    }
+
+    [priceSlider, volSlider, discSlider].forEach(s => s.addEventListener('input', runSimulation));
+    runSimulation();
+});
+</script>
+{% endblock %}

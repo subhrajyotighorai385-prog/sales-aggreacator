@@ -1,0 +1,6 @@
+transaction_id,order_date,product_name,category_name,platform_name,customer_name,quantity,unit_price,unit_cost,shipping_fee,status
+TX-SMPL-01,2025-01-10,Neural Accelerator GPU V4,Enterprise Hardware,Amazon Business,Apex Global,2,2499.0,1200.0,25.0,Completed
+TX-SMPL-02,2025-01-11,Synthetix AI Developer Token Tier 3,AI Software & SaaS,Shopify Plus,AuraTech Labs,1,650.0,80.0,0.0,Completed
+TX-SMPL-03,2025-01-12,"UltraVision 8K Monitor 34""",High-End Electronics,Direct Store,Nova Systems,1,1350.0,650.0,30.0,Completed
+TX-SMPL-04,2025-01-13,Titanium Smart Ring Gen-2,Luxury Chronographs,Flipkart Enterprise,Starlight Tech,2,299.0,95.0,15.0,Completed
+TX-SMPL-05,2025-01-14,QuantumCore Server 32TB,Enterprise Hardware,Direct Store,Hyperion Cyber,1,4200.0,2100.0,50.0,Completed

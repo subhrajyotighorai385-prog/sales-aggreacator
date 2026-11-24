@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Reports Center — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Report Generation & Export Center</h1>
+            <p class="text-xs text-slate-400">Generate downloadable executive PDF dossiers, formatted Excel spreadsheets, and CSV ledgers</p>
+        </div>
+    </div>
+
+    <!-- Generate Report Form Panel -->
+    <div class="glass-panel p-6 border-cyan-500/30">
+        <h3 class="text-base font-bold text-white font-['Outfit'] mb-4 flex items-center">
+            <i data-lucide="file-plus" class="w-4 h-4 text-cyan-400 mr-2"></i>
+            Generate New Financial Dossier
+        </h3>
+
+        <form method="POST" action="{{ url_for('reports.generate') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Report Title</label>
+                <input type="text" name="title" value="Sales Nexus Monthly Executive Report" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Category / Scope</label>
+                <select name="report_type" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    <option value="executive">Comprehensive Executive Dossier</option>
+                    <option value="premium">High-Value Premium Sales Only</option>
+                    <option value="channels">Multi-Channel Platforms</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">File Format</label>
+                <select name="format" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    <option value="pdf">PDF (Styled ReportLab Document)</option>
+                    <option value="xlsx">Excel (OpenPyXL Spreadsheet)</option>
+                    <option value="csv">CSV (Raw Data Export)</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-4 flex justify-end pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/25 transition-all flex items-center space-x-2">
+                    <i data-lucide="file-check" class="w-4 h-4"></i>
+                    <span>Generate & Compile Dossier</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Export Archive History -->
+    <div class="glass-panel overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white font-['Outfit']">Compiled Document Archive</h3>
+            <span class="text-xs text-slate-400">{{ reports | length }} compiled files</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Created Timestamp</th>
+                        <th>Format</th>
+                        <th>Scope</th>
+                        <th>Included Turnover</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td class="font-semibold text-white text-xs">{{ r.title }}</td>
+                        <td class="text-slate-400 text-xs">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="font-mono text-xs uppercase text-cyan-400 font-bold">{{ r.format }}</td>
+                        <td class="text-slate-300 text-xs capitalize">{{ r.report_type }}</td>
+                        <td class="font-mono text-xs font-bold text-emerald-400">${{ r.total_revenue_included | round(2) }}</td>
+                        <td class="text-right">
+                            {% set fname = r.file_path.split('\\')[-1].split('/')[-1] %}
+                            <a href="{{ url_for('reports.download', filename=fname) }}" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 text-xs font-semibold transition-all">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Download</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-slate-500 text-xs">
+                            No compiled reports found. Click <strong>Generate & Compile Dossier</strong> above.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

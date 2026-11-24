@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Sale — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Record New Transaction</h1>
+            <p class="text-xs text-slate-400">Manual transaction entry with instant real-time financial calculation preview</p>
+        </div>
+        <a href="{{ url_for('sales.explorer') }}" class="text-xs text-cyan-400 hover:underline">
+            ← Back to Explorer
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Main Entry Form -->
+        <div class="glass-panel p-6 lg:col-span-2">
+            <form method="POST" action="{{ url_for('sales.add_sale') }}" id="sale-form" class="space-y-4">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Transaction ID (Auto if blank)</label>
+                        <input type="text" name="transaction_id" placeholder="e.g. NX-20250120-1049" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Order Date *</label>
+                        <input type="date" name="order_date" id="order_date" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Product Name *</label>
+                    <input type="text" name="product_name" id="product_name" required placeholder="e.g. Neural Accelerator GPU V4" list="product-list" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    <datalist id="product-list">
+                        {% for p in products %}
+                        <option value="{{ p.name }}">${{ p.selling_price }}</option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Category</label>
+                        <select name="category_name" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            {% for c in categories %}
+                            <option value="{{ c.name }}">{{ c.name }}</option>
+                            {% endfor %}
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Sales Platform *</label>
+                        <select name="platform_name" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            {% for pl in platforms %}
+                            <option value="{{ pl.name }}">{{ pl.name }}</option>
+                            {% endfor %}
+                            <option value="Direct Store">Direct Store</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Quantity *</label>
+                        <input type="number" name="quantity" id="quantity" min="1" value="1" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Unit Selling Price ($) *</label>
+                        <input type="number" step="0.01" name="unit_price" id="unit_price" required placeholder="499.00" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Unit Product Cost ($)</label>
+                        <input type="number" step="0.01" name="unit_cost" id="unit_cost" placeholder="250.00" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Discount ($)</label>
+                        <input type="number" step="0.01" name="discount_amount" id="discount_amount" value="0.00" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Shipping Fee ($)</label>
+                        <input type="number" step="0.01" name="shipping_fee" id="shipping_fee" value="0.00" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Tax ($)</label>
+                        <input type="number" step="0.01" name="tax_amount" id="tax_amount" value="0.00" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Customer / Client Name</label>
+                        <input type="text" name="customer_name" placeholder="Apex Corp or Guest" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Order Status</label>
+                        <select name="status" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="Completed">Completed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Returned">Returned / Refunded</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Notes / Invoice Memo</label>
+                    <textarea name="notes" rows="2" placeholder="Optional transaction memo..." class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end space-x-3">
+                    <a href="{{ url_for('sales.explorer') }}" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/25 transition-all flex items-center space-x-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Save Transaction</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Live Financial Preview Calculator -->
+        <div class="space-y-4">
+            <div class="glass-panel p-6 border-cyan-500/30">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                    <span class="text-xs font-bold text-white uppercase tracking-wider">Live Calculation</span>
+                    <i data-lucide="calculator" class="w-4 h-4 text-cyan-400"></i>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Gross Revenue:</span>
+                        <span id="prev-gross" class="font-mono text-white">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Discount Deducted:</span>
+                        <span id="prev-discount" class="font-mono text-slate-300">-$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Shipping & Tax:</span>
+                        <span id="prev-extras" class="font-mono text-slate-300">+$0.00</span>
+                    </div>
+                    <div class="pt-2 border-t border-white/10 flex justify-between text-sm font-bold text-white">
+                        <span>Net Revenue:</span>
+                        <span id="prev-net" class="font-mono text-cyan-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Estimated Cost:</span>
+                        <span id="prev-cost" class="font-mono text-slate-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-bold">
+                        <span>Net Profit:</span>
+                        <span id="prev-profit" class="font-mono text-emerald-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Profit Margin:</span>
+                        <span id="prev-margin" class="font-mono text-violet-400">0.0%</span>
+                    </div>
+                </div>
+
+                <!-- Live Tier Badge Indicator -->
+                <div class="mt-5 pt-4 border-t border-white/10 text-center">
+                    <span class="text-[11px] text-slate-400 block mb-1.5">High-Value Tier Status (Threshold: ${{ current_user.premium_threshold or 500 }}):</span>
+                    <span id="prev-tier" class="badge-standard px-3 py-1 rounded-full text-xs font-mono inline-block">
+                        STANDARD SALE
+                    </span>
+                </div>
+            </div>
+
+            <!-- Quick Tip -->
+            <div class="glass-panel p-4 text-xs text-slate-400 leading-relaxed border-white/5">
+                <i data-lucide="info" class="w-4 h-4 text-cyan-400 inline mr-1"></i>
+                Transactions with Net Revenue ≥ ${{ current_user.premium_threshold or 500 }} will be automatically tagged as <strong>High-Value Premium Sales</strong> and extracted by the list comprehension engine.
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Set default date to today
+    const dateInput = document.getElementById('order_date');
+    if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    const qtyInput = document.getElementById('quantity');
+    const priceInput = document.getElementById('unit_price');
+    const costInput = document.getElementById('unit_cost');
+    const discInput = document.getElementById('discount_amount');
+    const shipInput = document.getElementById('shipping_fee');
+    const taxInput = document.getElementById('tax_amount');
+    const threshold = {{ current_user.premium_threshold or 500.0 }};
+
+    function recalculate() {
+        const qty = parseInt(qtyInput.value) || 1;
+        const price = parseFloat(priceInput.value) || 0.0;
+        const cost = parseFloat(costInput.value) || (price * 0.6);
+        const disc = parseFloat(discInput.value) || 0.0;
+        const ship = parseFloat(shipInput.value) || 0.0;
+        const tax = parseFloat(taxInput.value) || 0.0;
+
+        const gross = qty * price;
+        const net = gross - disc + ship + tax;
+        const totalCost = (qty * cost) + ship;
+        const profit = net - totalCost;
+        const margin = net > 0 ? ((profit / net) * 100).toFixed(1) : 0.0;
+
+        document.getElementById('prev-gross').innerText = `$${gross.toFixed(2)}`;
+        document.getElementById('prev-discount').innerText = `-$${disc.toFixed(2)}`;
+        document.getElementById('prev-extras').innerText = `+$${(ship + tax).toFixed(2)}`;
+        document.getElementById('prev-net').innerText = `$${net.toFixed(2)}`;
+        document.getElementById('prev-cost').innerText = `$${totalCost.toFixed(2)}`;
+        document.getElementById('prev-profit').innerText = `$${profit.toFixed(2)}`;
+        document.getElementById('prev-margin').innerText = `${margin}%`;
+
+        const tierBadge = document.getElementById('prev-tier');
+        if (net >= threshold) {
+            tierBadge.className = 'badge-premium px-3 py-1 rounded-full text-xs font-mono inline-block';
+            tierBadge.innerText = '💎 HIGH-VALUE PREMIUM SALE';
+        } else {
+            tierBadge.className = 'badge-standard px-3 py-1 rounded-full text-xs font-mono inline-block';
+            tierBadge.innerText = 'STANDARD SALE';
+        }
+    }
+
+    [qtyInput, priceInput, costInput, discInput, shipInput, taxInput].forEach(el => {
+        if (el) el.addEventListener('input', recalculate);
+    });
+
+    recalculate();
+});
+</script>
+{% endblock %}

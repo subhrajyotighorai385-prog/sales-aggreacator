@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Revenue Analytics — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Revenue Telemetry & Trends</h1>
+            <p class="text-xs text-slate-400">Gross inflows, net realizable turnover, discounts, and monthly trajectory</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Gross Revenue</div>
+            <div class="text-2xl font-black font-['Outfit'] text-white">{{ gross_rev | currency }}</div>
+        </div>
+        <div class="glass-panel kpi-card border-cyan-500/30">
+            <div class="text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-1">Net Realized Revenue</div>
+            <div class="text-2xl font-black font-['Outfit'] text-cyan-400">{{ total_rev | currency }}</div>
+        </div>
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Total Promo Discounts</div>
+            <div class="text-2xl font-black font-['Outfit'] text-rose-400">-{{ total_discounts | currency }}</div>
+        </div>
+        <div class="glass-panel kpi-card">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Shipping & Logistics Inflow</div>
+            <div class="text-2xl font-black font-['Outfit'] text-emerald-400">+{{ total_shipping | currency }}</div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6">
+        <h3 class="text-base font-bold text-white font-['Outfit'] mb-4">Monthly Revenue Aggregation</h3>
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Net Revenue Generated</th>
+                        <th>Visual Trajectory</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m_str, rev in months %}
+                    {% set max_rev = months[0][1] if months else 1 %}
+                    <tr>
+                        <td class="font-mono text-xs text-cyan-400 font-semibold">{{ m_str }}</td>
+                        <td class="font-mono text-xs font-bold text-white">${{ rev | round(2) }}</td>
+                        <td class="w-1/2">
+                            <div class="w-full bg-slate-800 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-cyan-400 to-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center py-6 text-slate-500 text-xs">No historical monthly data recorded.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

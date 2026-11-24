@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Product Performance Rankings — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Product Performance Leaderboard</h1>
+            <p class="text-xs text-slate-400">Ranking products by cumulative revenue, net margins, and order frequency</p>
+        </div>
+        <a href="{{ url_for('products.index') }}" class="text-xs text-cyan-400 hover:underline">
+            ← Inventory Catalog
+        </a>
+    </div>
+
+    <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Product Name</th>
+                        <th>Total Net Revenue</th>
+                        <th>Total Net Profit</th>
+                        <th>Units Dispatched</th>
+                        <th>Order Frequency</th>
+                        <th>Average Profit / Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p_name, metrics in rankings %}
+                    {% set avg_p = round(metrics.profit / metrics.units, 2) if metrics.units else 0 %}
+                    <tr>
+                        <td class="font-mono text-xs">
+                            {% if loop.index == 1 %}
+                            <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30">#1 Top Seller</span>
+                            {% elif loop.index <= 3 %}
+                            <span class="px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 font-bold border border-cyan-400/30">#{{ loop.index }}</span>
+                            {% else %}
+                            <span class="text-slate-500">#{{ loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="font-semibold text-white text-xs max-w-[240px] truncate">{{ p_name }}</td>
+                        <td class="font-mono text-xs font-bold text-cyan-300">${{ metrics.revenue | round(2) }}</td>
+                        <td class="font-mono text-xs font-bold text-emerald-400">${{ metrics.profit | round(2) }}</td>
+                        <td class="font-mono text-xs">{{ metrics.units }}</td>
+                        <td class="font-mono text-xs text-slate-400">{{ metrics.orders }} orders</td>
+                        <td class="font-mono text-xs text-slate-300">${{ avg_p }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
+                            No sales data available to rank products.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

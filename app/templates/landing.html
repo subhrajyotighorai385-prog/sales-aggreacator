@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALES NEXUS — Your Sales. Every Channel. One Intelligence.</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Three.js (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP & ScrollTrigger (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    
+    <style>
+        #webgl-canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.85;
+        }
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 20%, #38bdf8 60%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-cyan {
+            background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-[#030712] text-slate-100 overflow-x-hidden">
+
+    <!-- WebGL Three.js 3D Background Canvas -->
+    <div id="webgl-canvas-container"></div>
+
+    <div class="content-layer">
+        <!-- TOP NAVIGATION BAR -->
+        <nav class="h-20 max-w-7xl mx-auto px-6 flex items-center justify-between border-b border-white/5 backdrop-blur-md bg-black/40 sticky top-0 z-50">
+            <a href="/" class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                    <i data-lucide="zap" class="w-5 h-5 text-black stroke-[3]"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-black font-['Outfit'] tracking-wider text-white">SALES <span class="text-cyan-400">NEXUS</span></span>
+                    <span class="block text-[9px] text-cyan-400/80 font-mono tracking-widest uppercase">Intelligence Platform</span>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
+                <a href="#about" class="hover:text-cyan-400 transition-colors">Architecture</a>
+                <a href="#aggregation" class="hover:text-cyan-400 transition-colors">Python Engine</a>
+                <a href="#platforms" class="hover:text-cyan-400 transition-colors">Multi-Channel</a>
+                <a href="#ai" class="hover:text-cyan-400 transition-colors">AI Intelligence</a>
+                <a href="#forecasting" class="hover:text-cyan-400 transition-colors">Forecasting</a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard.index') }}" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all">
+                    Launch Dashboard →
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">Sign In</a>
+                <a href="{{ url_for('auth.register') }}" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all">
+                    Get Started Free
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- 1. CINEMATIC 3D HERO SECTION -->
+        <section class="min-h-[92vh] flex flex-col justify-center items-center text-center px-6 relative max-w-5xl mx-auto py-20">
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-mono mb-8 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                <span>Python List Comprehension High-Value Aggregator</span>
+            </div>
+
+            <h1 class="text-5xl sm:text-7xl font-extrabold font-['Outfit'] tracking-tight mb-6 leading-tight">
+                Your Sales. <br class="hidden sm:inline">Every Channel. <br>
+                <span class="gradient-cyan">One Intelligence.</span>
+            </h1>
+
+            <p class="text-lg sm:text-xl text-slate-400 max-w-3xl mb-10 leading-relaxed font-normal">
+                Transform scattered multi-channel sales into high-value business intelligence. 
+                Harness high-speed Python list comprehensions, Scikit-Learn predictive forecasting, 
+                and automated conversational AI insights.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+                <a href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.register') }}" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-base shadow-xl shadow-cyan-500/30 transition-all flex items-center justify-center space-x-2">
+                    <span>Explore Dashboard</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </a>
+                <a href="#aggregation" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-200 font-semibold text-base backdrop-blur-md transition-all flex items-center justify-center space-x-2">
+                    <i data-lucide="terminal" class="w-5 h-5 text-cyan-400"></i>
+                    <span>View Python Code Engine</span>
+                </a>
+            </div>
+
+            <!-- Floating Scroll Indicator -->
+            <div class="absolute bottom-6 flex flex-col items-center text-slate-500 text-xs font-mono animate-bounce">
+                <span>SCROLL TO EXPLORE 3D CORE</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 mt-1"></i>
+            </div>
+        </section>
+
+        <!-- 2. ABOUT SALES NEXUS -->
+        <section id="about" class="py-24 max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-xs font-mono uppercase text-cyan-400 tracking-widest">Next-Gen Architecture</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-['Outfit'] mt-2 text-white">Unified Multi-Channel Financial Engine</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto mt-3">Engineered for e-commerce operators, enterprise brands, and financial analysts demanding precision metrics.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-6">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">High-Speed Pythonic Syntax</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Evaluates massive transaction lists with single-pass Python list comprehensions, bypassing interpreter looping overhead with C-level bytecode optimization.
+                    </p>
+                </div>
+
+                <div class="glass-panel p-8">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-6">
+                        <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">AI Sales Analyst</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Ask natural language questions about revenues, margin contractions, and channel leaders, computed deterministically from verified database records.
+                    </p>
+                </div>
+
+                <div class="glass-panel p-8">
+                    <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-6">
+                        <i data-lucide="trending-up" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Predictive ML Forecasting</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Scikit-Learn Ridge & Polynomial regression models project future daily and monthly revenues with statistical confidence intervals and variance metrics.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SALES AGGREGATION (ACADEMIC REQUIREMENT SHOWCASE) -->
+        <section id="aggregation" class="py-24 bg-slate-950/80 border-y border-white/5 px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-md bg-cyan-500/20 text-cyan-300 text-xs font-mono mb-4">
+                            <span>ACADEMIC CSE-AIML BENCHMARK</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-bold font-['Outfit'] text-white mb-6">
+                            Python List Comprehensions: <br>
+                            <span class="text-cyan-400">Extreme Memory & Speed Efficiency</span>
+                        </h2>
+                        <p class="text-slate-300 leading-relaxed mb-6">
+                            The central requirement of Sales Nexus is showcasing how Python list comprehensions filter large transaction records above user-defined financial thresholds in linear <code class="text-cyan-400 font-mono">O(N)</code> time without intermediate memory allocations.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5"></i>
+                                <span class="text-sm text-slate-300"><strong>Bytecode Optimized:</strong> Translates to <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">LIST_APPEND</code> opcode at C speed.</span>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5"></i>
+                                <span class="text-sm text-slate-300"><strong>Dynamic Thresholding:</strong> User slides threshold from $100 to $10,000+ with instant recalculation.</span>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5"></i>
+                                <span class="text-sm text-slate-300"><strong>Live Comparative Benchmark:</strong> Quantifies execution speed against traditional <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">for-loops</code> in real-time.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Snippet Card -->
+                    <div class="glass-panel p-6 bg-slate-900/90 font-mono text-xs overflow-x-auto border-cyan-500/30 shadow-2xl shadow-cyan-950/40">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10 text-slate-400">
+                            <span class="flex items-center space-x-2">
+                                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+                                <span class="ml-2 text-slate-300">app/services/aggregation.py</span>
+                            </span>
+                            <span class="text-[10px] text-cyan-400">Python 3.14</span>
+                        </div>
+                        <pre class="text-slate-300 leading-relaxed">
+<span class="text-slate-500"># 1. High-Value Sales Extraction via List Comprehension</span>
+<span class="text-violet-400">def</span> <span class="text-cyan-400">extract_premium_sales</span>(transactions, threshold=<span class="text-amber-300">500.0</span>):
+    <span class="text-violet-400">return</span> [
+        {
+            **sale,
+            <span class="text-emerald-300">'is_premium'</span>: <span class="text-cyan-300">True</span>,
+            <span class="text-emerald-300">'excess'</span>: round(sale[<span class="text-emerald-300">'net_revenue'</span>] - threshold, <span class="text-amber-300">2</span>)
+        }
+        <span class="text-violet-400">for</span> sale <span class="text-violet-400">in</span> transactions
+        <span class="text-violet-400">if</span> float(sale[<span class="text-emerald-300">'net_revenue'</span>]) &gt;= threshold
+    ]
+
+<span class="text-slate-500"># 2. Vectorized Metric Extraction</span>
+premium_revenues = [s[<span class="text-emerald-300">'net_revenue'</span>] <span class="text-violet-400">for</span> s <span class="text-violet-400">in</span> premium_sales]
+total_premium_rev = round(sum(premium_revenues), <span class="text-amber-300">2</span>)
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MULTI-CHANNEL PLATFORM INTEGRATION -->
+        <section id="platforms" class="py-24 max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-xs font-mono uppercase text-cyan-400 tracking-widest">Channel Ecosystem</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-['Outfit'] mt-2 text-white">Aggregates Across All Major Marketplaces</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto mt-3">Seamlessly ingests and harmonizes transaction data into a standardized financial ledger.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="glass-panel p-6 text-center hover:border-amber-500/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">Amazon</h4>
+                    <p class="text-xs text-slate-400 mt-1">FBA & Business</p>
+                </div>
+                <div class="glass-panel p-6 text-center hover:border-emerald-500/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">Shopify Plus</h4>
+                    <p class="text-xs text-slate-400 mt-1">Direct DTC Store</p>
+                </div>
+                <div class="glass-panel p-6 text-center hover:border-blue-500/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="package" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">Flipkart</h4>
+                    <p class="text-xs text-slate-400 mt-1">Enterprise Marketplace</p>
+                </div>
+                <div class="glass-panel p-6 text-center hover:border-red-500/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="globe" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">eBay</h4>
+                    <p class="text-xs text-slate-400 mt-1">Commercial Global</p>
+                </div>
+                <div class="glass-panel p-6 text-center hover:border-cyan-500/50 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-base">Direct Portal</h4>
+                    <p class="text-xs text-slate-400 mt-1">B2B Wholesale</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HOW IT WORKS -->
+        <section class="py-24 bg-slate-950/80 border-t border-white/5 px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-xs font-mono uppercase text-cyan-400 tracking-widest">Workflow</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold font-['Outfit'] mt-2 text-white">How Sales Nexus Operates</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="glass-panel p-6 relative">
+                        <span class="text-3xl font-black text-cyan-400/40 font-mono">01</span>
+                        <h4 class="text-lg font-bold text-white mt-2 mb-2">Ingest Data</h4>
+                        <p class="text-xs text-slate-400">Upload CSV or XLSX datasets, or enter transactions through the fast input modal.</p>
+                    </div>
+                    <div class="glass-panel p-6 relative">
+                        <span class="text-3xl font-black text-cyan-400/40 font-mono">02</span>
+                        <h4 class="text-lg font-bold text-white mt-2 mb-2">List Comp Filter</h4>
+                        <p class="text-xs text-slate-400">Python list comprehensions parse daily rows, segregating premium sales instantly.</p>
+                    </div>
+                    <div class="glass-panel p-6 relative">
+                        <span class="text-3xl font-black text-cyan-400/40 font-mono">03</span>
+                        <h4 class="text-lg font-bold text-white mt-2 mb-2">AI & ML Analysis</h4>
+                        <p class="text-xs text-slate-400">Ridge regression forecasts trends; anomaly algorithms flag margin compressions.</p>
+                    </div>
+                    <div class="glass-panel p-6 relative">
+                        <span class="text-3xl font-black text-cyan-400/40 font-mono">04</span>
+                        <h4 class="text-lg font-bold text-white mt-2 mb-2">Export & Act</h4>
+                        <p class="text-xs text-slate-400">Download formatted PDF executive briefings, Excel workbooks, or CSV exports.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. FINAL CALL TO ACTION -->
+        <section class="py-28 max-w-5xl mx-auto px-6 text-center">
+            <div class="glass-panel p-12 sm:p-16 border-cyan-500/40 shadow-2xl shadow-cyan-950/60 relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <h2 class="text-4xl sm:text-5xl font-black font-['Outfit'] text-white mb-6">
+                    Ready to Command Your Sales Intelligence?
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+                    Deploy Sales Nexus locally with a single command. Populate realistic synthetic data or connect your enterprise transaction records.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.register') }}" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-base shadow-xl shadow-cyan-500/40 transition-all">
+                        Launch Sales Nexus →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. FOOTER -->
+        <footer class="border-t border-white/5 py-12 px-6 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
+            <div class="flex items-center space-x-3 mb-4 sm:mb-0">
+                <span class="font-bold text-white font-['Outfit'] text-sm tracking-wider">SALES <span class="text-cyan-400">NEXUS</span></span>
+                <span>— Commercial-Grade AI Sales Aggregator</span>
+            </div>
+            <div class="font-mono text-slate-400">
+                Built with Python 3.14 · Flask · Three.js · Scikit-Learn
+            </div>
+        </footer>
+    </div>
+
+    <!-- Three.js 3D Interactive Cyber Core Scene Script -->
+    <script>
+        (function() {
+            const container = document.getElementById('webgl-canvas-container');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 25;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // 1. Central 3D Icosahedron Core (Futuristic AI Sphere)
+            const coreGeometry = new THREE.IcosahedronGeometry(7, 3);
+            const coreMaterial = new THREE.MeshBasicMaterial({
+                color: 0x06b6d4,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.35
+            });
+            const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+            scene.add(coreMesh);
+
+            // 2. Inner Glowing Core
+            const innerGeometry = new THREE.IcosahedronGeometry(4, 2);
+            const innerMaterial = new THREE.MeshBasicMaterial({
+                color: 0x3b82f6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.5
+            });
+            const innerMesh = new THREE.Mesh(innerGeometry, innerMaterial);
+            scene.add(innerMesh);
+
+            // 3. Orbiting Data Particle Cloud
+            const particleCount = 1200;
+            const particleGeometry = new THREE.BufferGeometry();
+            const particlePositions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                const radius = 12 + Math.random() * 22;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+
+                particlePositions[i] = radius * Math.sin(phi) * Math.cos(theta);
+                particlePositions[i+1] = radius * Math.sin(phi) * Math.sin(theta);
+                particlePositions[i+2] = radius * Math.cos(phi);
+            }
+
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0x38bdf8,
+                size: 0.12,
+                transparent: true,
+                opacity: 0.6
+            });
+            const particles = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particles);
+
+            // Responsive Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Mouse Interaction Parallax
+            let mouseX = 0, mouseY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                coreMesh.rotation.y += 0.003;
+                coreMesh.rotation.x += 0.0015;
+
+                innerMesh.rotation.y -= 0.005;
+                innerMesh.rotation.x -= 0.002;
+
+                particles.rotation.y += 0.0008;
+
+                // Subtle smooth camera parallax based on mouse
+                camera.position.x += (mouseX * 4 - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY * 4 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // GSAP ScrollTrigger Integration for 3D Camera Depth on Scroll
+            if (window.gsap && window.ScrollTrigger) {
+                gsap.registerPlugin(ScrollTrigger);
+                gsap.to(camera.position, {
+                    z: 38,
+                    scrollTrigger: {
+                        trigger: "body",
+                        start: "top top",
+                        end: "bottom bottom",
+                        scrub: 1.5
+                    }
+                });
+            }
+        })();
+
+        // Lucide icons
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings & Demo Data — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">System Settings & Data Management</h1>
+            <p class="text-xs text-slate-400">Configure global preferences, high-value thresholds, and manage synthetic demo data</p>
+        </div>
+    </div>
+
+    <!-- 1. Synthetic Demo Data Management -->
+    <div class="glass-panel p-6 border-cyan-500/30 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-bold text-white font-['Outfit'] flex items-center">
+                    <i data-lucide="database" class="w-4 h-4 text-cyan-400 mr-2"></i>
+                    Synthetic Demo Dataset Manager
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                    Current status: <strong class="text-cyan-400 font-mono">{{ demo_count }}</strong> synthetic DEMO orders out of <strong class="text-white font-mono">{{ total_count }}</strong> total transactions.
+                </p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded text-[10px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                SANDBOX READY
+            </span>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">
+            All synthetic testing records are tagged as <strong>DEMO DATA</strong> in the database. You can populate rich test datasets spanning 90 days across 5 marketplaces, or purge synthetic records at any time to start fresh with clean real business data.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+            <form method="POST" action="{{ url_for('settings.load_demo') }}" class="inline">
+                <input type="hidden" name="count" value="150">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-md shadow-cyan-500/25 flex items-center space-x-1.5 transition-all">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Generate 150 Synthetic Sales</span>
+                </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('settings.clear_demo') }}" onsubmit="return confirm('Purge all synthetic DEMO records? Real transactions will not be deleted.');" class="inline">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-white/10 text-xs font-semibold flex items-center space-x-1.5 transition-all">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Clear Demo Data Only</span>
+                </button>
+            </form>
+
+            <a href="{{ url_for('settings.backup_db') }}" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition-all">
+                <i data-lucide="hard-drive-download" class="w-4 h-4 text-cyan-400"></i>
+                <span>Download SQLite Database Backup</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. Global Personalization Settings Form -->
+    <div class="glass-panel p-6 border-white/5">
+        <h3 class="text-base font-bold text-white font-['Outfit'] mb-4 flex items-center">
+            <i data-lucide="sliders" class="w-4 h-4 text-cyan-400 mr-2"></i>
+            Platform Preferences & Threshold Configuration
+        </h3>
+
+        <form method="POST" action="{{ url_for('settings.index') }}" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Full Name</label>
+                    <input type="text" name="full_name" value="{{ current_user.full_name }}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Business Organization</label>
+                    <input type="text" name="business_name" value="{{ current_user.business_name }}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        High-Value Sales Threshold ($) *
+                    </label>
+                    <input type="number" step="0.01" name="premium_threshold" value="{{ current_user.premium_threshold or 500.0 }}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                    <p class="text-[11px] text-slate-400 mt-1">Updating this threshold automatically recalculates premium flags across the entire sales database.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Currency Code</label>
+                    <select name="currency" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 font-mono">
+                        <option value="USD" {% if current_user.currency == 'USD' %}selected{% endif %}>USD ($)</option>
+                        <option value="INR" {% if current_user.currency == 'INR' %}selected{% endif %}>INR (₹)</option>
+                        <option value="EUR" {% if current_user.currency == 'EUR' %}selected{% endif %}>EUR (€)</option>
+                        <option value="GBP" {% if current_user.currency == 'GBP' %}selected{% endif %}>GBP (£)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3 pt-2">
+                <input type="checkbox" name="dark_mode" id="dark_mode" checked class="w-4 h-4 rounded text-cyan-500 bg-slate-900 border-white/20">
+                <label for="dark_mode" class="text-xs text-slate-300 cursor-pointer">
+                    Enable Obsidian Cyber Dark Theme (Default)
+                </label>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/25 transition-all">
+                    Save System Settings
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

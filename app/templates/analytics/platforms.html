@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Multi-Channel Platform Comparison — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Multi-Channel Platform Comparison</h1>
+            <p class="text-xs text-slate-400">Head-to-head comparison of Amazon, Shopify, Flipkart, eBay, and Direct channels</p>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Platform Name</th>
+                        <th>Total Net Revenue</th>
+                        <th>Net Profit</th>
+                        <th>Margin %</th>
+                        <th>Orders Dispatched</th>
+                        <th>Units Sold</th>
+                        <th>Turnover Share</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in platforms %}
+                    <tr>
+                        <td class="font-bold text-white text-xs flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                            <span>{{ p.name }}</span>
+                        </td>
+                        <td class="font-mono text-xs font-bold text-cyan-300">${{ p.revenue }}</td>
+                        <td class="font-mono text-xs font-bold text-emerald-400">${{ p.profit }}</td>
+                        <td class="font-mono text-xs text-slate-300">{{ p.margin }}%</td>
+                        <td class="font-mono text-xs">{{ p.orders }}</td>
+                        <td class="font-mono text-xs">{{ p.units }}</td>
+                        <td class="w-1/4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-full bg-slate-800 rounded-full h-1.5">
+                                    <div class="bg-cyan-400 h-1.5 rounded-full" style="width: {{ p.share }}%"></div>
+                                </div>
+                                <span class="font-mono text-xs text-slate-400">{{ p.share }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-slate-500 text-xs">No platform comparison data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

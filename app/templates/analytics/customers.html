@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Analytics — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Customer Accounts & Lifetime Value</h1>
+            <p class="text-xs text-slate-400">Client order counts, cumulative spend, regional distribution, and account tier</p>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Client / Organization</th>
+                        <th>Email Contact</th>
+                        <th>Region</th>
+                        <th>Segment Tier</th>
+                        <th>Orders</th>
+                        <th>Lifetime Spend</th>
+                        <th>Average Order Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in customers %}
+                    <tr>
+                        <td class="font-mono text-xs text-cyan-400">{{ c.code or 'CUST-NX' }}</td>
+                        <td class="font-semibold text-white text-xs">{{ c.name }}</td>
+                        <td class="text-xs text-slate-400 font-mono">{{ c.email or 'N/A' }}</td>
+                        <td class="text-xs text-slate-300">{{ c.region }}</td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono {% if c.segment == 'Enterprise' %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/30{% else %}bg-slate-800 text-slate-300{% endif %}">
+                                {{ c.segment }}
+                            </span>
+                        </td>
+                        <td class="font-mono text-xs">{{ c.orders }}</td>
+                        <td class="font-mono text-xs font-bold text-white">${{ c.spent }}</td>
+                        <td class="font-mono text-xs text-cyan-300">${{ c.aov }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-slate-500 text-xs">No customer accounts registered.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

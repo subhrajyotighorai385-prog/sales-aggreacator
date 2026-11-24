@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Explorer & Management — SALES NEXUS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/5">
+        <div>
+            <h1 class="text-2xl font-bold font-['Outfit'] text-white">Sales Ledger & Explorer</h1>
+            <p class="text-xs text-slate-400">Search, filter, edit, and export transactions across all channels</p>
+        </div>
+        <div class="flex items-center space-x-2">
+            <a href="{{ url_for('sales.export_csv') }}" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 text-xs font-semibold flex items-center space-x-1.5 transition-all">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Export CSV</span>
+            </a>
+            <a href="{{ url_for('sales.export_excel') }}" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 text-xs font-semibold flex items-center space-x-1.5 transition-all">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Export Excel</span>
+            </a>
+            <a href="{{ url_for('sales.add_sale') }}" class="px-4 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-md shadow-cyan-500/20 transition-all flex items-center space-x-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>New Sale</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Multi-Field Interactive Filter Bar -->
+    <div class="glass-panel p-4">
+        <form method="GET" action="{{ url_for('sales.explorer') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+            <!-- Search Text -->
+            <div class="md:col-span-2">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                    <input type="text" name="q" value="{{ search_q }}" placeholder="Search ID, product name, customer..." class="w-full bg-slate-900 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                </div>
+            </div>
+
+            <!-- Platform Filter -->
+            <div>
+                <select name="platform" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-cyan-400">
+                    <option value="All">All Platforms</option>
+                    {% for p in platforms %}
+                    <option value="{{ p.name }}" {% if platform_f == p.name %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Premium Status Filter -->
+            <div>
+                <select name="premium" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-cyan-400">
+                    <option value="">All Tiers</option>
+                    <option value="true" {% if premium_f == 'true' %}selected{% endif %}>Premium Only (≥ ${{ current_user.premium_threshold or 500 }})</option>
+                    <option value="false" {% if premium_f == 'false' %}selected{% endif %}>Standard Only</option>
+                </select>
+            </div>
+
+            <div class="flex space-x-2">
+                <button type="submit" class="w-full py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-semibold text-xs transition-all">
+                    Filter
+                </button>
+                <a href="{{ url_for('sales.explorer') }}" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs transition-all flex items-center justify-center" title="Reset Filters">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sales Table -->
+    <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Platform</th>
+                        <th>Qty</th>
+                        <th>Revenue</th>
+                        <th>Profit</th>
+                        <th>Margin</th>
+                        <th>Tier</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sales %}
+                    <tr>
+                        <td class="font-mono text-cyan-400 font-semibold text-xs">{{ s.transaction_id }}</td>
+                        <td class="text-slate-400 text-xs">{{ s.order_date.strftime('%Y-%m-%d') }}</td>
+                        <td class="font-medium text-white max-w-[200px] truncate text-xs">{{ s.product_name }}</td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300 border border-slate-700">
+                                {{ s.platform_name }}
+                            </span>
+                        </td>
+                        <td class="font-mono text-xs">{{ s.quantity }}</td>
+                        <td class="font-bold font-mono text-white text-xs">{{ s.net_revenue | currency }}</td>
+                        <td class="font-bold font-mono text-emerald-400 text-xs">{{ s.profit | currency }}</td>
+                        <td class="font-mono text-slate-400 text-xs">{{ s.profit_margin }}%</td>
+                        <td>
+                            {% if s.is_premium %}
+                            <span class="badge-premium px-2 py-0.5 rounded text-[10px] font-mono">PREMIUM</span>
+                            {% else %}
+                            <span class="badge-standard px-2 py-0.5 rounded text-[10px] font-mono">STANDARD</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-right">
+                            <div class="inline-flex items-center space-x-1.5">
+                                <a href="{{ url_for('sales.edit_sale', id=s.id) }}" class="p-1 rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-300 transition-colors" title="Edit Sale">
+                                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('sales.delete_sale', id=s.id) }}" onsubmit="return confirm('Delete transaction {{ s.transaction_id }}?');" class="inline">
+                                    <button type="submit" class="p-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors" title="Delete Sale">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center py-10 text-slate-500 text-xs">
+                            No matching sales transactions found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        {% if pagination.pages > 1 %}
+        <div class="p-4 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+            <div>
+                Showing page <strong class="text-white">{{ pagination.page }}</strong> of <strong class="text-white">{{ pagination.pages }}</strong> ({{ pagination.total }} total items)
+            </div>
+            <div class="flex items-center space-x-1">
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('sales.explorer', page=pagination.prev_num, q=search_q, platform=platform_f, premium=premium_f) }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition-colors">
+                    ← Prev
+                </a>
+                {% endif %}
+
+                {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+                    {% if p %}
+                        {% if p == pagination.page %}
+                        <span class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold">{{ p }}</span>
+                        {% else %}
+                        <a href="{{ url_for('sales.explorer', page=p, q=search_q, platform=platform_f, premium=premium_f) }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">{{ p }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="px-2 text-slate-600">…</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <a href="{{ url_for('sales.explorer', page=pagination.next_num, q=search_q, platform=platform_f, premium=premium_f) }}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition-colors">
+                    Next →
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
